@@ -1,6 +1,7 @@
 import {
   API,
   ApiError,
+  type Challenge,
   exchangeCode,
   type ResourceType,
   type Role,
@@ -13,6 +14,8 @@ import {
   stepUpUrl,
 } from "@/utils/stepUp";
 import type { Attestation } from "@/utils/summary";
+
+import type { TFunction } from "i18next";
 
 export type SignFailure = "popup_blocked" | "cancelled" | "failed";
 
@@ -75,29 +78,18 @@ function waitForCode(popup: Window, state: string): Promise<string> {
 }
 
 /**
- * The whole step-up signature: server challenge, fresh login at the IdP in `popup`,
- * code exchange, then the id_token goes to the server once. The id_token lives only in
- * this function's locals.
+ * Any step-up action: a server challenge, a fresh login at the IdP in `popup`, the code
+ * exchange, then the id_token goes to the server once, to `complete`. The id_token lives
+ * only in this function's locals.
  */
-export async function signWithStepUp(
+export async function withStepUp<T>(
   popup: Window | null,
-  input: {
-    resourceType: ResourceType;
-    resourceId: string;
-    role: Role;
-    comment: string;
-  },
-): Promise<Attestation> {
+  start: () => Promise<Challenge>,
+  complete: (challengeId: string, idToken: string) => Promise<T>,
+): Promise<T> {
   if (!popup) throw new SignError("popup_blocked");
   try {
-    const [challenge, config] = await Promise.all([
-      API.challenge({
-        resource_type: input.resourceType,
-        resource_id: input.resourceId,
-        role: input.role,
-      }),
-      API.ssoConfig(),
-    ]);
+    const [challenge, config] = await Promise.all([start(), API.ssoConfig()]);
     const request = {
       state: randomToken(),
       verifier: randomToken(48),
@@ -114,15 +106,42 @@ export async function signWithStepUp(
       request.verifier,
       window.location.origin + CALLBACK_PATH,
     );
-    return await API.sign({
-      challenge_id: challenge.challenge_id,
-      id_token: idToken,
-      comment: input.comment,
-    });
+    return await complete(challenge.challenge_id, idToken);
   } catch (error) {
     if (error instanceof SignError || error instanceof ApiError) throw error;
     throw new SignError("failed");
   } finally {
     if (!popup.closed) popup.close();
   }
+}
+
+/** Sign a record as author or co-signer. */
+export function signWithStepUp(
+  popup: Window | null,
+  input: {
+    resourceType: ResourceType;
+    resourceId: string;
+    role: Role;
+    comment: string;
+  },
+): Promise<Attestation> {
+  return withStepUp(
+    popup,
+    () =>
+      API.challenge({
+        resource_type: input.resourceType,
+        resource_id: input.resourceId,
+        role: input.role,
+      }),
+    (challenge_id, id_token) =>
+      API.sign({ challenge_id, id_token, comment: input.comment }),
+  );
+}
+
+/** The message for a failed step-up action. */
+export function stepUpError(t: TFunction, e: unknown): string {
+  if (e instanceof SignError) return t(`sign__error_${e.reason}`);
+  if (e instanceof ApiError)
+    return t(`sign__error_http_${e.status}`, t("sign__error_failed"));
+  return t("sign__error_failed");
 }

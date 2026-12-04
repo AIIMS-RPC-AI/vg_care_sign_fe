@@ -6,8 +6,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import type { ResourceType, Role } from "@/utils/api";
-import { ApiError } from "@/utils/api";
-import { openSignPopup, SignError, signWithStepUp } from "@/utils/signFlow";
+import { openSignPopup, signWithStepUp, stepUpError } from "@/utils/signFlow";
 
 const schema = z.object({ comment: z.string().max(1000) });
 type Values = z.infer<typeof schema>;
@@ -49,10 +48,7 @@ export default function SignForm({
       });
       onSigned();
     } catch (e) {
-      if (e instanceof SignError) setError(t(`sign__error_${e.reason}`));
-      else if (e instanceof ApiError)
-        setError(t(`sign__error_http_${e.status}`, t("sign__error_failed")));
-      else setError(t("sign__error_failed"));
+      setError(stepUpError(t, e));
     }
   };
 

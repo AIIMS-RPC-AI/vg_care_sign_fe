@@ -74,6 +74,14 @@ export interface Addendum {
   author_display: string;
   text: string;
   created_date: string;
+  /** False for addenda saved before they had to be signed. */
+  signed: boolean;
+}
+
+/** The second call of a step-up action: the challenge and the fresh id_token. */
+export interface Redeem {
+  challenge_id: string;
+  id_token: string;
 }
 
 export interface PendingItem {
@@ -119,11 +127,17 @@ export const API = {
         resource_id: resourceId,
       },
     ),
-  addAddendum: (body: {
+  addendumChallenge: (body: {
     resource_type: ResourceType;
     resource_id: string;
     text: string;
-  }) => request<Addendum>(`${BASE_PATH}/addenda/`, "POST", body),
+  }) => request<Challenge>(`${BASE_PATH}/addenda/challenge/`, "POST", body),
+  addAddendum: (body: Redeem) =>
+    request<Addendum>(`${BASE_PATH}/addenda/`, "POST", body),
+  voidChallenge: (body: { attestation: string; reason: string }) =>
+    request<Challenge>(`${BASE_PATH}/void/challenge/`, "POST", body),
+  voidSignature: (body: Redeem) =>
+    request<Attestation>(`${BASE_PATH}/void/`, "POST", body),
 };
 
 /** Code-for-token exchange at the IdP (public client, PKCE). Returns only the id_token. */

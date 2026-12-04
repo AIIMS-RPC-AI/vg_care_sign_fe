@@ -109,6 +109,9 @@ const att = (role: "author" | "cosigner", valid = true) => ({
   status: "signed" as const,
   comment: "",
   valid,
+  voided_at: null,
+  void_reason: "",
+  can_void: false,
 });
 
 const list = (over: Partial<AttestationList>): AttestationList => ({

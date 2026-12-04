@@ -8,6 +8,10 @@ export interface Attestation {
   status: "signed" | "superseded";
   comment: string;
   valid: boolean;
+  voided_at: string | null;
+  void_reason: string;
+  /** The current user may void it: its signer, or a consultant in the department. */
+  can_void: boolean;
 }
 
 export interface AttestationList {

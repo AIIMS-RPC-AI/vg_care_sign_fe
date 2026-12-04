@@ -30,5 +30,18 @@
   "sign__policy__report:discharge_summary": "Discharge summary",
   "sign__previous": "Previous",
   "sign__next": "Next",
-  "sign__page": "Page {{page}} of {{pages}}"
+  "sign__page": "Page {{page}} of {{pages}}",
+  "sign__addendum_signed_by": "Signed by {{name}}, {{date}}",
+  "sign__addendum_by": "{{name}}, {{date}} (added before addenda were signed)",
+  "sign__void": "Void signature",
+  "sign__void_author": "Void author signature",
+  "sign__void_cosigner": "Void co-signature",
+  "sign__void_reason": "Why is this signature void? (required)",
+  "sign__void_reason_required": "Give a reason of at least 3 characters.",
+  "sign__void_notice": "The signature stays on record, marked void with your reason. You will enter your authenticator code in a pop-up.",
+  "sign__void_notice_author": "Voiding the author's signature unlocks the record for correction. The signature stays on record, marked void. You will enter your authenticator code in a pop-up.",
+  "sign__void_confirm": "Re-authenticate and void",
+  "sign__voided": "Void: signature by {{name}}, voided {{date}}: {{reason}}",
+  "sign__policy__report:death_summary": "Death summary",
+  "sign__void_notice_author_cosigned": "Voiding the author's signature also voids the co-signature and unlocks the record for correction. Both stay on record, marked void. You will enter your authenticator code in a pop-up."
 }

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import Addenda from "@/components/Addenda";
 import Page from "@/components/Page";
 import SignForm from "@/components/SignForm";
+import VoidForm from "@/components/VoidForm";
 import { Button } from "@/components/ui/button";
 import { API, ApiError, type ResourceType } from "@/utils/api";
 import { formatDateTime } from "@/utils/format";
@@ -31,6 +32,7 @@ export default function SignaturePanel({
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [formOpen, setFormOpen] = useState(false);
+  const [voiding, setVoiding] = useState<string | null>(null);
   const key = ["vg_care_sign", "attestations", resourceType, resourceId];
   const { data } = useQuery({
     queryKey: key,
@@ -44,6 +46,12 @@ export default function SignaturePanel({
   const summary = summarize(data);
   const action = nextAction(data);
   const when = (iso: string) => formatDateTime(iso, i18n.language);
+  const refresh = () =>
+    void queryClient.invalidateQueries({ queryKey: ["vg_care_sign"] });
+  const voidable = [summary.author, summary.cosigner].filter(
+    (a) => a?.can_void,
+  );
+  const voided = data.results.filter((a) => a.voided_at);
 
   return (
     <Page>
@@ -85,6 +93,55 @@ export default function SignaturePanel({
             </Button>
           )}
         </div>
+        {!voiding && voidable.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-2">
+            {voidable.map((a) => (
+              <Button
+                key={a!.id}
+                size="sm"
+                variant="ghost"
+                className="h-6 px-2 text-xs text-red-700"
+                onClick={() => setVoiding(a!.id)}
+              >
+                {t(
+                  a!.role === "author"
+                    ? "sign__void_author"
+                    : "sign__void_cosigner",
+                )}
+              </Button>
+            ))}
+          </div>
+        )}
+        {voiding && (
+          <div className="mt-2">
+            <VoidForm
+              attestationId={voiding}
+              isAuthor={summary.author?.id === voiding}
+              hasCosign={!!summary.cosigner}
+              onCancel={() => setVoiding(null)}
+              onVoided={() => {
+                setVoiding(null);
+                refresh();
+                onSigned?.();
+              }}
+            />
+          </div>
+        )}
+        {voided.length > 0 && (
+          <ul className="mt-1 grid gap-0.5 text-xs text-gray-500">
+            {voided.map((a) => (
+              <li key={a.id} className="line-through decoration-gray-400">
+                <span className="no-underline">
+                  {t("sign__voided", {
+                    name: a.signer_display,
+                    date: when(a.voided_at!),
+                    reason: a.void_reason,
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         {action && formOpen && (
           <div className="mt-2">
             <SignForm
@@ -94,24 +151,23 @@ export default function SignaturePanel({
               onCancel={() => setFormOpen(false)}
               onSigned={() => {
                 setFormOpen(false);
-                void queryClient.invalidateQueries({
-                  queryKey: ["vg_care_sign"],
-                });
+                refresh();
                 onSigned?.();
               }}
             />
           </div>
         )}
-        {data.locked && (
-          <div className="mt-2 grid gap-2">
+        <div className="mt-2 grid gap-2">
+          {data.locked && (
             <p className="text-xs text-gray-600">{t("sign__locked")}</p>
-            <Addenda
-              resourceType={resourceType}
-              resourceId={resourceId}
-              canAdd={data.can_addendum}
-            />
-          </div>
-        )}
+          )}
+          {/* Addenda stay visible after a voided signature unlocks the record. */}
+          <Addenda
+            resourceType={resourceType}
+            resourceId={resourceId}
+            canAdd={data.locked && data.can_addendum}
+          />
+        </div>
       </div>
     </Page>
   );
