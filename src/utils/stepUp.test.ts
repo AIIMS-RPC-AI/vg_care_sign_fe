@@ -121,6 +121,7 @@ const list = (over: Partial<AttestationList>): AttestationList => ({
   can_cosign: false,
   author_is_me: false,
   can_addendum: true,
+  content_sha256: "h",
   results: [],
   ...over,
 });

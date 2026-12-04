@@ -123,6 +123,7 @@ export function signWithStepUp(
     resourceId: string;
     role: Role;
     comment: string;
+    expectedSha256: string;
   },
 ): Promise<Attestation> {
   return withStepUp(
@@ -132,6 +133,7 @@ export function signWithStepUp(
         resource_type: input.resourceType,
         resource_id: input.resourceId,
         role: input.role,
+        expected_sha256: input.expectedSha256,
       }),
     (challenge_id, id_token) =>
       API.sign({ challenge_id, id_token, comment: input.comment }),

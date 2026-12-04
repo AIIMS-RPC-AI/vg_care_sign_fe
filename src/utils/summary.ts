@@ -22,6 +22,8 @@ export interface AttestationList {
   /** The current user signed as author, so they cannot also co-sign. */
   author_is_me: boolean;
   can_addendum: boolean;
+  /** SHA-256 of the record as it is now; a sign challenge must name it. */
+  content_sha256: string;
   results: Attestation[];
 }
 

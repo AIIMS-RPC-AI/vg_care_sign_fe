@@ -15,6 +15,8 @@ interface Props {
   resourceType: ResourceType;
   resourceId: string;
   role: Role;
+  /** The content hash of the version the user has in front of them. */
+  expectedSha256: string;
   onSigned: () => void;
   onCancel: () => void;
 }
@@ -24,6 +26,7 @@ export default function SignForm({
   resourceType,
   resourceId,
   role,
+  expectedSha256,
   onSigned,
   onCancel,
 }: Props) {
@@ -45,6 +48,7 @@ export default function SignForm({
         resourceId,
         role,
         comment: values.comment,
+        expectedSha256,
       });
       onSigned();
     } catch (e) {

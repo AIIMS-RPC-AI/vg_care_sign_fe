@@ -102,6 +102,8 @@ export const API = {
     resource_type: ResourceType;
     resource_id: string;
     role: Role;
+    /** The content hash shown with the preview; the server refuses another version. */
+    expected_sha256: string;
   }) => request<Challenge>(`${BASE_PATH}/challenge/`, "POST", body),
   sign: (body: { challenge_id: string; id_token: string; comment: string }) =>
     request<Attestation>(`${BASE_PATH}/sign/`, "POST", body),

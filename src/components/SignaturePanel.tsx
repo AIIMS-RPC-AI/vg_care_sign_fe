@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import Addenda from "@/components/Addenda";
@@ -41,7 +41,11 @@ export default function SignaturePanel({
       !(error instanceof ApiError && error.status < 500) && count < 2,
     staleTime: 30 * 1000,
   });
+  // The version on screen is the one first loaded with the preview: later refetches must
+  // not move it, or a file replaced meanwhile would be signed unseen (review finding 9).
+  const shownSha256 = useRef<string>(undefined);
   if (!data) return null;
+  shownSha256.current ??= data.content_sha256;
 
   const summary = summarize(data);
   const action = nextAction(data);
@@ -148,6 +152,7 @@ export default function SignaturePanel({
               resourceType={resourceType}
               resourceId={resourceId}
               role={action === "sign" ? "author" : "cosigner"}
+              expectedSha256={shownSha256.current}
               onCancel={() => setFormOpen(false)}
               onSigned={() => {
                 setFormOpen(false);
