@@ -63,6 +63,8 @@ async function request<T>(
 export interface Challenge {
   challenge_id: string;
   nonce: string;
+  /** The `acr` the step-up login must reach; empty when the server requires none. */
+  acr_values?: string;
   content_sha256: string;
   expires_at: string;
 }

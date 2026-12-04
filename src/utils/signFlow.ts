@@ -102,6 +102,7 @@ export async function signWithStepUp(
       state: randomToken(),
       verifier: randomToken(48),
       nonce: challenge.nonce,
+      acrValues: challenge.acr_values,
     };
     const url = await stepUpUrl(config, request, window.location.origin);
     const waiting = waitForCode(popup, request.state);

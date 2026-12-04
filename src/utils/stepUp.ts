@@ -46,11 +46,14 @@ export interface StepUpRequest {
   verifier: string;
   /** The server's challenge nonce: the IdP echoes it in the id_token. */
   nonce: string;
+  /** The `acr` the server requires (its challenge's `acr_values`); empty for none. */
+  acrValues?: string;
 }
 
 /**
- * Authorize URL that makes the IdP ask for credentials again (`prompt=login`) and
- * report a brand-new `auth_time` (`max_age=0`).
+ * Authorize URL for the step-up. With `acrValues`, the IdP asks only for what that level adds
+ * (in Keycloak, the authenticator-app code, every time) and reuses the sign-in password.
+ * Without it, it forces a whole fresh login (`prompt=login`, `max_age=0`).
  */
 export async function stepUpUrl(
   config: SsoConfig,
@@ -70,8 +73,9 @@ export async function stepUpUrl(
     nonce: request.nonce,
     code_challenge: await codeChallenge(request.verifier),
     code_challenge_method: "S256",
-    prompt: "login",
-    max_age: "0",
+    ...(request.acrValues
+      ? { acr_values: request.acrValues }
+      : { prompt: "login", max_age: "0" }),
   }).toString();
   return url.toString();
 }

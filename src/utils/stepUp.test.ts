@@ -41,6 +41,24 @@ test("step-up URL forces a fresh login and carries the server nonce", async () =
   assert.equal(p.get("client_id"), "care");
 });
 
+test("step-up URL asks for the required level instead of a whole new login", async () => {
+  const p = new URL(
+    await stepUpUrl(
+      config,
+      {
+        state: "s",
+        verifier: "v".repeat(43),
+        nonce: "n",
+        acrValues: "signing",
+      },
+      "http://localhost:4000",
+    ),
+  ).searchParams;
+  assert.equal(p.get("acr_values"), "signing");
+  assert.equal(p.get("prompt"), null);
+  assert.equal(p.get("max_age"), null);
+});
+
 test("step-up URL needs a configured provider", async () => {
   await assert.rejects(
     stepUpUrl(

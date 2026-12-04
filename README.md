@@ -20,7 +20,9 @@ The two component slots do not exist in an unmodified care_fe: see "Host changes
 
 1. `POST challenge/` returns a server nonce bound to the record's content hash.
 2. A pop-up (opened synchronously in the click) goes to the IdP authorize URL with PKCE,
-   `prompt=login`, `max_age=0` and `nonce=<server nonce>`. The IdP endpoints and client id come
+   `acr_values=<the challenge's acr_values>` (in Keycloak, the authenticator-app code only; the
+   sign-in password is reused) and `nonce=<server nonce>`. If the server requires no `acr`, it
+   forces a fresh login instead (`prompt=login`, `max_age=0`). The IdP endpoints and client id come
    from `vg_care_sso`'s `config/`.
 3. The pop-up lands on `/sign/callback`, which sends `code` and `state` to the opener
    over a same-origin `BroadcastChannel`. The opener checks `state`, exchanges the code at the
